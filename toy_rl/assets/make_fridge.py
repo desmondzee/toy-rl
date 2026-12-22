@@ -10,8 +10,7 @@ Physics (simple colliders, the render meshes are visual-only):
     door      revolute about the asset's own hinge axis, 0..110 deg, motorised
     foot_fl/fr/rl/rr  prismatic, each can push 0..5 cm down ("motorised levelling feet")
 
-The fridge has no wheels. To move it has to do what furniture movers do: rock onto a corner,
-pivot and shuffle, while staying well clear of its ~23 deg tipping angle.
+Its tipping angle is ~23 deg.
 
 Run:  python -m toy_rl.assets.make_fridge   (downloads the asset on first use, writes assets/fridge.usda)
 """
@@ -49,14 +48,14 @@ TEXTURES = [
     for c in chans
 ]
 
-# ---- source-asset geometry (centimetres, source frame) ----
+# source-asset geometry (centimetres, source frame)
 R_GRP = "/World/fridge_grp/fridge_trans_grp/fridge_R_grp"
 L_GRP = "/World/fridge_grp/fridge_trans_grp/fridge_L_grp"
 DOOR_GRP = f"{R_GRP}/fridge_door_R_grp"
 SRC_CENTER_CM = (-47.5, -2.5, 0.5)  # footprint centre of the right unit, at the underside of the kick plate
 HINGE_CM = (-91.741806, 29.370033)  # door pivot (x, y); axis is +Z
 
-# ---- articulated model (metres, cabinet frame: origin at footprint centre, underside of cabinet) ----
+# articulated model (metres, cabinet frame: origin at footprint centre, underside of cabinet)
 CAB_SIZE = (0.916, 0.65, 1.836)
 CAB_MASS = 75.0
 CAB_COM = (0.0, 0.0, 0.75)
@@ -236,7 +235,7 @@ def build(out: Path = OUT_DEFAULT, hollow: bool = False) -> Path:
     src_off = Gf.Vec3d(*(-0.01 * c for c in SRC_CENTER_CM))
     hinge = (0.01 * HINGE_CM[0] + src_off[0], 0.01 * HINGE_CM[1] + src_off[1], 0.0)
 
-    # ---------------- cabinet ----------------
+    # cabinet
     cab = _body(stage, "/fridge/cabinet", (0, 0, 0), CAB_MASS, CAB_COM)
     UsdPhysics.ArticulationRootAPI.Apply(cab)
     _visual(stage, "/fridge/cabinet/visual", src_off, hide=[DOOR_GRP], metres=hollow)
@@ -245,7 +244,7 @@ def build(out: Path = OUT_DEFAULT, hollow: bool = False) -> Path:
     else:
         _box(stage, "/fridge/cabinet/collider", CAB_SIZE, (0, 0, CAB_SIZE[2] / 2))
 
-    # ---------------- door (hinged on the left, opens towards +Y / front) ----------------
+    # door (hinged on the left, opens towards +Y / front)
     door = _body(stage, "/fridge/door", hinge, DOOR_MASS)
     _visual(
         stage,
@@ -264,7 +263,7 @@ def build(out: Path = OUT_DEFAULT, hollow: bool = False) -> Path:
     _joint_common(jd, cab.GetPath(), door.GetPath(), hinge, 0.0, math.degrees(DOOR_OPEN_MAX))
     UsdPhysics.DriveAPI.Apply(jd.GetPrim(), "angular").CreateTypeAttr("force")
 
-    # ---------------- motorised levelling feet ----------------
+    # motorised levelling feet
     # Prismatic along Z with limits [-travel, 0]: 0 = retracted (pad just touching the cabinet's
     # underside), -travel = fully extended, lifting that corner.
     for name, sx, sy in [("fl", -1, 1), ("fr", 1, 1), ("rl", -1, -1), ("rr", 1, -1)]:

@@ -49,7 +49,7 @@ class Arm:
         self.home = self.ik(HOME_POS, np.eye(3), HOME_Q0, iters=400)
         self.reset()
 
-    # ---- kinematics ----------------------------------------------------------------------------------------------
+    # kinematics
     def fk(self, q):
         """Wok pose for joint angles q: (position of the bowl's bottom, 3x3 rotation)."""
         self.k.qpos[self.qa] = q
@@ -76,7 +76,7 @@ class Arm:
             q = q + np.clip(J.T @ np.linalg.solve(J @ J.T + 1e-5 * np.eye(6), e), -0.2, 0.2)
         return q
 
-    # ---- dynamics ------------------------------------------------------------------------------------------------
+    # dynamics
     def reset(self):
         mujoco.mj_resetData(self.m, self.d)
         self.d.qpos[self.qa] = self.home

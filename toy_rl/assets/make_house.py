@@ -61,7 +61,6 @@ from .house_cfg import (
 from .make_fridge import SHELF_TOPS
 
 
-# ----------------------------------------------------------------------------- helpers
 def _mdl(stage, path, name, sub, scale=(1.0, 1.0), extra=None):
     """Material bound to an NVIDIA Base-library MDL (OmniPBR), with UV tiling ``scale``."""
     mat = UsdShade.Material.Define(stage, path)
@@ -205,7 +204,7 @@ def _rigid(prim, mass, com=None):
     _no_sleep(prim)
 
 
-# ----------------------------------------------------------------------------- food
+# food
 # name: (ArchVis path, mass kg, collider) with collider ("sphere", r, zc) / ("cyl", r, h) / ("box", (sx, sy, sz), (cx, cy, cz))
 FOOD = {
     "apple": ("Food/Fruit/Apple", 0.20, ("sphere", 0.045, 0.05)),
@@ -261,7 +260,6 @@ def _food(stage, root, phys):
         UsdShade.MaterialBindingAPI.Apply(g.GetPrim()).Bind(phys, UsdShade.Tokens.weakerThanDescendants, "physics")
 
 
-# ----------------------------------------------------------------------------- build
 def build(out: Path = OUT_DEFAULT, seed: int = 3, food: bool = True) -> Path:
     random.seed(seed)
     stage = Usd.Stage.CreateNew(str(out))
@@ -284,7 +282,7 @@ def build(out: Path = OUT_DEFAULT, seed: int = 3, food: bool = True) -> Path:
     p_food = _phys_material(stage, f"{L}/p_food", 0.6, 0.5, 0.1)
     p_grips = [_phys_material(stage, f"{L}/p_shingle_{i}", *g, combine="min") for i, g in enumerate(SHINGLE_GRIP)]
 
-    # ---------------- yard (static) ----------------
+    # yard (static)
     _box_mesh(stage, "/House/yard/lawn", (40.0, 40.0, 0.02), (0, -4.0, -0.006), m_grass)
     _archvis(stage, "/House/yard/flamingos_a", "Outdoors/Decor/PinkFlamingos", (-2.2, -4.3, 0), 70,
              ((0.32, 0.9, 0.63), (0, 0, 0.315)))
@@ -293,7 +291,7 @@ def build(out: Path = OUT_DEFAULT, seed: int = 3, food: bool = True) -> Path:
     _archvis(stage, "/House/yard/ladder", "Misc/Ladders/Ladder", (OUT_X + 0.9, -1.2, 0), 90,
              ((1.0, 0.4, 2.0), (0.03, 0, 1.0)))
 
-    # ---------------- the house: one sprung rigid body ----------------
+    # the house: one sprung rigid body
     shell = _xform(stage, "/House/shell")
     _rigid(shell, HOUSE_MASS, (0.0, 0.0, 1.6))  # centred, so gravity does not lean it
     S = "/House/shell"
@@ -341,7 +339,7 @@ def build(out: Path = OUT_DEFAULT, seed: int = 3, food: bool = True) -> Path:
              ((1.52, 0.41, 0.56), (0, 0, 0.28)))
     _archvis(stage, f"{S}/plant", "Plants/YuccaCane", (IN_X - 0.35, IN_Y - 0.35, F), 0, ((0.4, 0.4, 1.4), (0, 0, 0.7)))
 
-    # ---------------- springs: 6-DOF joint between the world and the house ----------------
+    # springs: 6-DOF joint between the world and the house
     j = UsdPhysics.Joint.Define(stage, "/House/foundation_springs")
     j.CreateBody1Rel().SetTargets([shell.GetPath()])
     for attr in ("LocalPos0", "LocalPos1"):
@@ -357,7 +355,7 @@ def build(out: Path = OUT_DEFAULT, seed: int = 3, food: bool = True) -> Path:
         d.CreateDampingAttr(c)
         d.CreateTargetPositionAttr(0.0)
 
-    # ---------------- loose shingles on the front slope ----------------
+    # loose shingles on the front slope
     L_, W_, T_ = SHINGLE
     gx, gs = SHINGLE_GAP
     ncols = int((roof_len - 0.1) // (L_ + gx))
@@ -382,7 +380,7 @@ def build(out: Path = OUT_DEFAULT, seed: int = 3, food: bool = True) -> Path:
                       phys=random.choice(p_grips), uv_off=(random.random() * 3, random.random() * 3))
             k += 1
 
-    # ---------------- groceries ----------------
+    # groceries
     if food:
         _food(stage, "/House/food", p_food)
 
