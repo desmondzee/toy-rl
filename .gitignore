@@ -7,3 +7,6 @@ third_party/
 toy_rl/assets/*.usda
 toy_rl/assets/*.usd
 !toy_rl/assets/*.py
+MUJOCO_LOG.TXT
+media/wok/*
+!media/wok/opus55_vs_opus56_wok_race.mp4
