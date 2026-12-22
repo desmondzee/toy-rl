@@ -1,0 +1,1 @@
+{"n": 1, "note": "level vertical toss: 1.4 m/s release, brake at 3 g, drop away, catch at 0.9 m/s relative; ILC joint table, open loop, period 1.5 s", "perfect": true, "total_outside": 0, "min_tosses": 11, "tosses": [11, 11, 11, 11], "outside": [0, 0, 0, 0], "error": null, "at": 1797891896.7184684, "wall_s": 176.6}
