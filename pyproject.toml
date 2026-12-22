@@ -1,0 +1,19 @@
+[project]
+name = "toy-rl"
+version = "0.1.0"
+description = "Silly Isaac Lab RL environments (e.g. a 3D printer that walks by flinging its own bed)."
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[project.entry-points."isaaclab.tasks"]
+toy_rl = "toy_rl.tasks"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["toy_rl*"]
+
+[tool.setuptools.package-data]
+"toy_rl.assets" = ["*.usda"]

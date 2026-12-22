@@ -33,7 +33,7 @@ back towards the handle, and lands at least 8 cm nearer to it. See `kit/TASK.md`
 - `rice.py`: discrete element simulation of the grains on the GPU (NVIDIA Warp). Not validated against real rice.
 - `arm.py`, `env.py`: the arm in MuJoCo with speed and torque limits, and the judge. The arm feels the rice as a fixed mass.
 - `attempt.py`: runs and scores one controller. `kit/`: the workspace a model gets. It never sees the rice simulator.
-- `scripts/wok_bench.py`: set up runs and list scores. `scripts/wok_clip.sh`, `wok_film.py`: replay an attempt in Isaac Sim.
+- `scripts/wok_bench.py`: set up runs and list scores. `scripts/wok_clip.sh`, `scripts/wok_film.py`: replay an attempt in Isaac Sim.
   `scripts/wok_race.py`: the side-by-side video.
 
 The flames, and spilled rice coming to rest on the stove, are visual only.
