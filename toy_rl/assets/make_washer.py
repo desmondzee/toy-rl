@@ -42,7 +42,7 @@ GLB_SHA256 = "a230baaab6c0305279f83a6f5a172a879da14f327e168da84ec8a79e5a1ffab2"
 TEX_DIR = THIRD_PARTY / "textures"
 GEN_DIR = THIRD_PARTY / "generated"
 
-# ---------------------------------------------------------------- dimensions (m) & masses (kg)
+# dimensions (m) & masses (kg)
 FOOT_R = 0.012  # collider sphere radius; the cabinet bottom sits 2 * FOOT_R above the floor
 FOOT_XY = (0.25, 0.25)
 BASE_Z = 2 * FOOT_R  # model y=0 (bottom of the plinth) ends up here
@@ -59,7 +59,7 @@ DRUM_HALF_LEN = 0.18
 MASS_CABINET = 70.0  # tub, motor, concrete counterweights, steel cabinet
 CABINET_COM = (0.0, 0.0, 0.40)
 MASS_DRUM = 7.0  # empty stainless drum
-LAUNDRY_MASS = 2.0  # the soggy lump that causes all this
+LAUNDRY_MASS = 2.0  # wet laundry, off-axis
 LAUNDRY_POS = (0.10, 0.0, -0.165)  # drum frame: towards the door, hanging at the bottom at joint angle 0
 
 DRUM_LED_INTENSITY = 2.0e6
@@ -67,7 +67,6 @@ DRUM_LED_INTENSITY = 2.0e6
 COLORS = {"enamel": (0.93, 0.93, 0.915), "rubber": (0.03, 0.03, 0.03), "plinth": (0.07, 0.07, 0.075)}
 
 
-# ---------------------------------------------------------------- download
 def fetch(path: Path = GLB_PATH) -> Path:
     """Download the CC-BY washing machine GLB (once) into third_party/washer/."""
     if not path.exists():
@@ -85,7 +84,7 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-# ---------------------------------------------------------------- USD helpers
+# USD helpers
 def _xform(stage, path, pos=(0, 0, 0), rot_xyz=None, scale=None):
     xf = UsdGeom.Xform.Define(stage, path)
     xf.AddTranslateOp().Set(Gf.Vec3d(*pos))
@@ -203,7 +202,7 @@ def _annulus(r0, r1, x, n=64, normal_x=1.0):
     return np.array(verts), np.array(faces), nrm, np.array(uv)
 
 
-# ---------------------------------------------------------------- generated textures
+# generated textures
 def _make_textures():
     from PIL import Image, ImageDraw, ImageFilter
 
@@ -231,7 +230,7 @@ def _make_textures():
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).save(GEN_DIR / "floor_tiles.png")
 
 
-# ---------------------------------------------------------------- the imported cabinet
+# the imported cabinet
 # material name in the GLB -> (our material key, uses texture?)
 SKIN = {
     "case1": "enamel",
@@ -283,7 +282,6 @@ def _import_cabinet(stage, root: str, out: Path, mats: dict):
             _bind(prim, mats[kind])
 
 
-# ---------------------------------------------------------------- the build
 def _laundry_inertia():
     """Drum + laundry lump mass properties in the drum frame: mass, CoM, principal inertia, principal axes."""
     m_d, m_l = MASS_DRUM, LAUNDRY_MASS
@@ -340,7 +338,7 @@ def build(out: Path = OUT_DEFAULT) -> Path:
     api.CreateDynamicFrictionAttr(0.5)
     api.CreateRestitutionAttr(0.0)
 
-    # ---------------- cabinet (articulation root) ----------------
+    # cabinet (articulation root)
     cab = _xform(stage, f"{root}/cabinet").GetPrim()
     UsdPhysics.RigidBodyAPI.Apply(cab)
     UsdPhysics.ArticulationRootAPI.Apply(cab)
@@ -382,7 +380,7 @@ def build(out: Path = OUT_DEFAULT) -> Path:
     led.CreateColorAttr(Gf.Vec3f(1.0, 0.95, 0.85))
     led.AddTranslateOp().Set(Gf.Vec3d(DRUM_CENTRE[0] + DRUM_HALF_LEN + 0.02, 0.0, DRUM_CENTRE[2] + 0.19))
 
-    # ---------------- drum (revolute about X) ----------------
+    # drum (revolute about X)
     drum = _xform(stage, f"{root}/drum", DRUM_CENTRE).GetPrim()
     UsdPhysics.RigidBodyAPI.Apply(drum)
     mass, com, evals, q = _laundry_inertia()
@@ -421,7 +419,7 @@ def build(out: Path = OUT_DEFAULT) -> Path:
         lift.AddRotateXOp().Set(ang)
         lift.AddScaleOp().Set(Gf.Vec3f(2 * hl - 0.02, 0.05, 0.045))
         _bind(lift.GetPrim(), mats["lifter"])
-    # the culprit: a soggy bundle of laundry, at the bottom when the joint angle is 0
+    # the bundle of laundry, at the bottom when the joint angle is 0
     lx, ly, lz = LAUNDRY_POS
     blobs = [  # (offset, radii, material)
         ((0.00, 0.00, 0.000), (0.075, 0.060, 0.042), "denim"),

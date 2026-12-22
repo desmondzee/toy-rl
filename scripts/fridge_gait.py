@@ -81,7 +81,7 @@ with launch_simulation(env_cfg, args):
                 act[:, 0] = 1.0 if (ph % 0.5) > 0.1 else -1.0  # fling door open while rocked
             else:
                 act[:, 1] = lift; act[:, 3] = lift
-                act[:, 0] = -1.0 if (ph % 0.5) > 0.1 else 1.0  # slam... gently, it's a test
+                act[:, 0] = -1.0 if (ph % 0.5) > 0.1 else 1.0
         elif args.mode == "feet":
             act[:, 1:] = -1.0 if t > 1.0 else 1.0  # all feet fully out after 1 s
         elif args.mode == "door":

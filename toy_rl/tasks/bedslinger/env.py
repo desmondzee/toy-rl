@@ -1,10 +1,4 @@
-"""A bed-slinger 3D printer that must reach goal points on the desk using only its printer axes.
-
-There are no legs or wheels. Locomotion has to come from momentum and stick-slip friction:
-fling the bed or toolhead hard one way (feet slip), ease it back slowly (feet stick), and
-drop the gantry to briefly unload the feet. It's the same reason real bed-slingers creep
-across tables during fast prints, except here the creeping is the goal.
-"""
+"""A bed-slinger 3D printer that must reach goal points on the desk using only its printer axes (stick-slip friction)."""
 
 from __future__ import annotations
 
@@ -43,7 +37,6 @@ class BedslingerWalkEnv(DirectRLEnv):
         self.goals_reached = torch.zeros(n, device=self.device)
         self.just_reached = torch.zeros(n, dtype=torch.bool, device=self.device)
 
-    # ------------------------------------------------------------------ actions
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
         self.prev_actions.copy_(self.actions)
         self.actions = actions.clamp(-1.0, 1.0)
@@ -55,7 +48,6 @@ class BedslingerWalkEnv(DirectRLEnv):
     def _apply_action(self) -> None:
         pass  # targets persist in the actuator command buffer across decimation substeps
 
-    # ------------------------------------------------------------------ helpers
     def _goal_delta(self) -> tuple[torch.Tensor, torch.Tensor]:
         """Planar vector to the goal in world frame and its length."""
         delta = self.goal_w - self.robot.data.root_pos_w.torch
@@ -73,7 +65,6 @@ class BedslingerWalkEnv(DirectRLEnv):
         _, dist = self._goal_delta()
         self.prev_dist[env_ids] = dist[env_ids]
 
-    # ------------------------------------------------------------------ MDP
     def _get_observations(self) -> dict:
         d = self.robot.data
         quat = d.root_quat_w.torch

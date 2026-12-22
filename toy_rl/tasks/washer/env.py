@@ -1,13 +1,7 @@
-"""A front-loading washing machine that must reach goal points using only its own drum.
+"""A front-loading washing machine that must reach goal points using only its drum motor.
 
-There are no legs or wheels, just one motor that spins a drum with a soggy lump of laundry stuck to the
-wall. The off-axis lump turns the drum into a rotating out-of-balance force of m * r * w^2 in the
-cabinet's left/up plane, plus a reaction torque whenever the drum speeds up or slows down. A steady spin
-only rattles the machine in place. To actually go somewhere, the policy has to shape the spin (speed up
-or slow down at particular drum angles, reverse it) so that the feet unload while the shove points the
-way it wants to go, and so that one end of the cabinet pivots around the other to change heading.
-That's the classic unbalanced spin cycle that walks across the laundry room, except here the wandering
-has a destination.
+Laundry stuck to the drum wall is an off-axis mass: spinning gives a rotating out-of-balance force, and speed changes give a
+reaction torque. The policy walks and steers by shaping the drum speed.
 """
 
 from __future__ import annotations
@@ -44,7 +38,6 @@ class WasherWalkEnv(DirectRLEnv):
         self.prev_dist = torch.zeros(n, device=self.device)
         self.goals_reached = torch.zeros(n, device=self.device)
 
-    # ------------------------------------------------------------------ actions
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
         self.prev_actions.copy_(self.actions)
         self.actions = actions.clamp(-1.0, 1.0)
@@ -60,7 +53,6 @@ class WasherWalkEnv(DirectRLEnv):
     def _apply_action(self) -> None:
         pass  # the speed target persists in the actuator command buffer across decimation substeps
 
-    # ------------------------------------------------------------------ helpers
     def _goal_delta(self) -> tuple[torch.Tensor, torch.Tensor]:
         """Planar vector to the goal in world frame and its length."""
         delta = self.goal_w - self.robot.data.root_pos_w.torch
@@ -83,7 +75,6 @@ class WasherWalkEnv(DirectRLEnv):
         self.goal_w[env_ids, 2] = 0.006
         self.prev_dist[env_ids] = torch.hypot(gx - base[:, 0], gy - base[:, 1])
 
-    # ------------------------------------------------------------------ MDP
     def _get_observations(self) -> dict:
         d = self.robot.data
         quat = d.root_quat_w.torch

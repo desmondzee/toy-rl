@@ -93,7 +93,7 @@ class FridgeWalkEnvCfg(DirectRLEnvCfg):
     rew_action_rate: float = -0.002
     rew_toppled: float = -20.0
 
-    # termination: well before the real tipping point (~23 deg front/back) so it learns respect
+    # termination: well before the real tipping point (~23 deg front/back)
     max_tilt: float = math.radians(15.0)
 
     # observation scales

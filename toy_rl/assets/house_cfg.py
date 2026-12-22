@@ -12,7 +12,7 @@ BUCKET = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets
 MDL = f"{BUCKET}/Materials/2023_1/Base"
 ARCHVIS = f"{BUCKET}/Assets/ArchVis/Residential"
 
-# ---- house geometry (metres, world frame; the house is built around the origin) ----
+# house geometry (metres, world frame; the house is built around the origin)
 FLOOR_TOP = 0.30  # floor surface height (the house stands on a plinth)
 IN_X, IN_Y = 3.0, 2.25  # interior half-extents
 WALL_T = 0.15

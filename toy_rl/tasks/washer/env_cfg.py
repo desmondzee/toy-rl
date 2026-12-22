@@ -72,7 +72,7 @@ class WasherWalkEnvCfg(DirectRLEnvCfg):
     # ~14 deg/step, 25 steps per revolution, and an out-of-balance force of ~1.5x the machine's weight.
     # The scripted sweep (scripts/scripted_gait_washer.py) shows it creeps forward from ~33 rad/s,
     # crabs sideways and yaws at ~45 rad/s (spin direction picks the side), and starts bouncing (~1 cm
-    # hops) above ~50 rad/s. That's the "unbalanced spin cycle" regime real washers walk in.
+    # hops) above ~50 rad/s.
     decimation = 2
     episode_length_s = 30.0
     action_space = 1  # turns the drum speed knob: target += speed_knob_rate * action (fraction of the cap)
@@ -105,7 +105,7 @@ class WasherWalkEnvCfg(DirectRLEnvCfg):
     rew_goal_bonus: float = 10.0  # one-off per goal reached
     rew_upright: float = -2.0  # * (1 - up_proj)
     rew_tilt_rate: float = -0.05  # * |roll/pitch rate|^2 (yaw is how it steers, so it's free)
-    rew_hop: float = -50.0  # * ride height above hop_free_height [m]: small bounces are fine, kangaroo isn't
+    rew_hop: float = -50.0  # * ride height above hop_free_height [m]
     hop_free_height: float = 0.01
     # * (1 - |drum speed| / idle_speed), clipped at 0. Without it, a deterministic policy can park at the
     # symmetric "spin left or right?" fixed point (knob at 0, drum at rest) and never leave.

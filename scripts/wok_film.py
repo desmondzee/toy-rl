@@ -118,7 +118,7 @@ root = UsdGeom.Xform.Define(stage, "/World/Cell")
 root.AddTranslateOp().Set(BASE)
 root.AddRotateZOp().Set(YAW)
 
-# ---- arm: the same meshes and kinematics as the simulation
+# arm: the same meshes and kinematics as the simulation
 arm = Arm()
 m, d = arm.m, arm.d
 MAT = {"black": material("black", (0.02, 0.02, 0.022), 0.45), "jointgray": material("jointgray", (0.25, 0.26, 0.27), 0.35, 0.6),
@@ -134,7 +134,7 @@ for g in range(m.ngeom):
     links.append((g, x.AddTransformOp()))
     mesh(path + "/m", m.mesh_vert[va:va + vn], m.mesh_face[fa:fa + fn], MAT[m.mat(m.geom_matid[g]).name])
 
-# ---- wok: carbon steel bowl with a rolled rim and a wooden handle
+# wok: carbon steel bowl with a rolled rim and a wooden handle
 steel, wood = material("wok_steel", (0.16, 0.15, 0.145), 0.34, 0.85), material("handle", (0.30, 0.15, 0.07), 0.5)
 bright = material("ferrule", (0.6, 0.6, 0.6), 0.25, 1.0)
 wok = UsdGeom.Xform.Define(stage, "/World/Cell/wok")
@@ -159,7 +159,7 @@ def rod(path, r, x0, x1, mat):
 rod("/World/Cell/wok/neck", 0.009, -RIM_R - 0.045, -RIM_R + 0.004, bright)
 rod("/World/Cell/wok/grip", 0.0155, -RIM_R - HANDLE + 0.02, -RIM_R - 0.05, wood)
 
-# ---- rice: one instanced grain mesh in a few shades
+# rice: one instanced grain mesh in a few shades
 T = np.load(args.states)
 Q, X, R = T["q"][:, args.wok], T["x"][:, args.wok], T["r"][:, args.wok]
 FPS = 62.5
@@ -230,7 +230,7 @@ G = X.shape[1]
 inst.CreateProtoIndicesAttr(Vt.IntArray.FromNumpy(rng.choice(4, G, p=[0.45, 0.25, 0.2, 0.1]).astype(np.int32)))
 pos_attr, ori_attr = inst.CreatePositionsAttr(), inst.CreateOrientationsAttr()
 
-# ---- gas range built into the gap under the hood, in the kitchen's frame. The flames are drawn by fire()
+# gas range built into the gap under the hood, in the kitchen's frame. The flames are drawn by fire()
 iron, enamel = material("iron", (0.03, 0.03, 0.033), 0.55, 0.4), material("enamel", (0.012, 0.012, 0.014), 0.16)
 inox, glass = material("inox", (0.74, 0.74, 0.75), 0.36, 0.9), material("oven_glass", (0.006, 0.006, 0.008), 0.05)
 bx, by, bz = BURNER
@@ -317,7 +317,7 @@ ring("/World/Cell/burner/inner", 0.018, 0.034, -0.020, -0.006, iron)
 ring("/World/Cell/burner/bowl", 0.100, 0.108, -0.020, 0.0, iron)
 ring("/World/Cell/burner/drip", 1e-4, 0.150, -0.0199, -0.018, inox)
 
-# ---- fit the kitchen around it: the counter ends at the robot, which stands on the lowered cabinet; a slimmer hood that clears the wok
+# fit the kitchen around it: the counter ends at the robot, which stands on the lowered cabinet; a slimmer hood that clears the wok
 K = "/World/Kitchen"
 cap = UsdGeom.Mesh(stage.GetPrimAtPath(f"{K}/CapSurface"))
 to_w = np.array(UsdGeom.XformCache().GetLocalToWorldTransform(cap.GetPrim()))
@@ -370,7 +370,7 @@ for k, (r, th) in enumerate(JETS):
 
 base_w = np.array(BASE)
 
-# ---- light: warm key from the camera side, cool rim from behind (hidden from the camera), and the fire itself
+# light: warm key from the camera side, cool rim from behind (hidden from the camera), and the fire itself
 for name, p, tgt, inten, col, size in (("key", (1.7, -1.5, 1.6), (0.8, 0, 0.35), 5200, (1.0, 0.90, 0.78), 0.8),
                                        ("fill", (-0.4, -1.8, 1.3), (0.6, 0, 0.1), 2400, (0.85, 0.92, 1.0), 0.9),
                                        ("rimlight", (0.95, 0.215, 0.99), (0.85, -0.03, 0.4), 2600, (0.92, 0.95, 1.0), 0.3)):

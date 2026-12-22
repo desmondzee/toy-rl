@@ -1,8 +1,6 @@
 """A motorised fridge that must reach goal points on the kitchen floor.
 
-Actuators: the door hinge and four motorised levelling feet. There are no wheels. To get anywhere
-it has to rock onto a corner, pivot or shuffle (door swings throw a big yaw reaction), and set
-down, all without passing its tipping angle. Episodes end if it tilts past ``max_tilt``.
+Actuators: the door hinge and four levelling feet. Episodes end if it tilts past ``max_tilt``.
 """
 
 from __future__ import annotations
@@ -41,7 +39,6 @@ class FridgeWalkEnv(DirectRLEnv):
         self.prev_dist = torch.zeros(n, device=self.device)
         self.goals_reached = torch.zeros(n, device=self.device)
 
-    # ------------------------------------------------------------------ actions
     def _pre_physics_step(self, actions: torch.Tensor) -> None:
         self.prev_actions.copy_(self.actions)
         self.actions = actions.clamp(-1.0, 1.0)
@@ -51,7 +48,6 @@ class FridgeWalkEnv(DirectRLEnv):
     def _apply_action(self) -> None:
         pass
 
-    # ------------------------------------------------------------------ helpers
     def _goal_delta(self) -> tuple[torch.Tensor, torch.Tensor]:
         delta = self.goal_w - self.robot.data.root_pos_w.torch
         delta[:, 2] = 0.0
@@ -70,7 +66,6 @@ class FridgeWalkEnv(DirectRLEnv):
         up = (-self.robot.data.projected_gravity_b.torch[:, 2]).clamp(-1.0, 1.0)
         return torch.acos(up)
 
-    # ------------------------------------------------------------------ MDP
     def _get_observations(self) -> dict:
         d = self.robot.data
         delta, dist = self._goal_delta()

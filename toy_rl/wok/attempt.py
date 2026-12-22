@@ -34,7 +34,7 @@ def run(controller_path, seeds, seconds=SECONDS, states_every=0):
 
     wp.config.log_level = wp.LOG_WARNING
     from toy_rl.wok.arm import CTRL_DT, Q_SPEED
-    from toy_rl.wok.env import MIN_TOSSES, WokEnv, mat2quat
+    from toy_rl.wok.env import MIN_TOSSES, WokEnv
 
     t0 = time.time()
     env = WokEnv(len(seeds), GRAINS)

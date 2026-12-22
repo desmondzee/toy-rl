@@ -7,9 +7,7 @@ gantry, Y-moving bed). It has NO legs: its only actuators are the printer axes
     gantry_z  prismatic  base -> gantry     (arm rides up/down the column)
     head_x    prismatic  gantry -> toolhead (toolhead slides along the arm)
 
-The base is a free-floating rigid body resting on four rubber feet, so the
-only way to move across the desk is to fling those masses around and exploit
-stick-slip friction -- the same reason real bed-slingers creep across tables.
+The base is a free-floating rigid body on four rubber feet.
 
 Run:  python -m toy_rl.assets.make_bedslinger  (writes assets/bedslinger.usda)
 """
@@ -19,11 +17,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
+from pxr import Gf, Usd, UsdGeom, UsdPhysics, UsdShade
 
 OUT_DEFAULT = Path(__file__).resolve().parent / "bedslinger.usda"
 
-# ---- dimensions (metres) & masses (kg); total ~5.4 kg like a real mini ----
+# dimensions (metres) & masses (kg); total ~5.4 kg like a real mini
 FOOT_R = 0.012
 FOOT_XY = (0.15, 0.12)
 BASE_SIZE = (0.34, 0.28, 0.05)
@@ -142,7 +140,7 @@ def build(out: Path = OUT_DEFAULT) -> Path:
     rubber = _material(stage, "/bedslinger/Looks/rubber", 0.45, 0.40)
     steel = _material(stage, "/bedslinger/Looks/steel", 0.2, 0.15)
 
-    # ---------------- base (free floating, articulation root) ----------------
+    # base (free floating, articulation root)
     base = _body(stage, "/bedslinger/base", (0, 0, 0), MASS["base"])
     UsdPhysics.ArticulationRootAPI.Apply(base)
     _box(stage, "/bedslinger/base/plate", BASE_SIZE, (0, 0, 2 * FOOT_R + BASE_SIZE[2] / 2), COLORS["base"])
@@ -153,7 +151,7 @@ def build(out: Path = OUT_DEFAULT) -> Path:
         (COLUMN_X, 0, BASE_TOP + COLUMN_SIZE[2] / 2),
         COLORS["column"],
     )
-    # filament spool perched on top of the column, purely for the vibes (visual only)
+    # filament spool perched on top of the column (visual only)
     _cylinder(
         stage,
         "/bedslinger/base/spool",
@@ -169,14 +167,14 @@ def build(out: Path = OUT_DEFAULT) -> Path:
         )
         _bind_physics_material(foot, rubber)
 
-    # ---------------- bed (slings along Y) ----------------
+    # bed (slings along Y)
     bed = _body(stage, "/bedslinger/bed", (0.03, 0, BED_Z), MASS["bed"])
     p = _box(stage, "/bedslinger/bed/plate", BED_SIZE, (0, 0, 0), COLORS["bed"])
     _bind_physics_material(p, steel)
     _box(stage, "/bedslinger/bed/carriage", (0.08, 0.10, 0.02), (0, 0, -0.016), COLORS["base"], collide=False)
     _prismatic(stage, "/bedslinger/joints/bed_y", base.GetPath(), bed.GetPath(), "Y", (0.03, 0, BED_Z), -BED_TRAVEL, BED_TRAVEL)
 
-    # ---------------- gantry (rides up the column, Z) ----------------
+    # gantry (rides up the column, Z)
     gantry_pos = (COLUMN_X + 0.04, 0, GANTRY_REST_Z)
     gantry = _body(stage, "/bedslinger/gantry", gantry_pos, MASS["gantry"])
     _box(stage, "/bedslinger/gantry/carriage", (0.03, 0.09, 0.07), (0, 0, 0), COLORS["gantry"])
@@ -189,7 +187,7 @@ def build(out: Path = OUT_DEFAULT) -> Path:
     )
     _prismatic(stage, "/bedslinger/joints/gantry_z", base.GetPath(), gantry.GetPath(), "Z", gantry_pos, *GANTRY_TRAVEL)
 
-    # ---------------- toolhead (slides along the arm, X) ----------------
+    # toolhead (slides along the arm, X)
     head_local = (HEAD_REST_X - gantry_pos[0], 0, -0.045)
     head_pos = tuple(g + h for g, h in zip(gantry_pos, head_local))
     head = _body(stage, "/bedslinger/toolhead", head_pos, MASS["toolhead"])
