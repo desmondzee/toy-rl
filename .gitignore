@@ -1,0 +1,9 @@
+.venv/
+logs/
+outputs/
+__pycache__/
+*.egg-info/
+third_party/
+toy_rl/assets/*.usda
+toy_rl/assets/*.usd
+!toy_rl/assets/*.py
